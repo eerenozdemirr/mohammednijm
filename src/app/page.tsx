@@ -6,7 +6,12 @@ import Link from 'next/link';
 // Bio verilerini getiren fonksiyon
 async function getBioData() {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/bio`, {
+    // Production'da kendi domain'ini kullan, development'ta localhost
+    const baseUrl = process.env.NODE_ENV === 'production' 
+      ? 'https://mohammednijm.com' 
+      : 'http://localhost:3000';
+    
+    const response = await fetch(`${baseUrl}/api/bio`, {
       cache: 'no-store',
       next: { revalidate: 0 }
     });
