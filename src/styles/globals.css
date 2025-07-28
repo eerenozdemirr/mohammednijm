@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Font tanımlaması */
+@font-face {
+  font-family: 'Cardo';
+  src: url('/fonts/Cardo99s.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --primary: #f8f8f8;
+  --secondary: #f0f0f0;
+  --accent: #e8e8e8;
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --border: #e5e5e5;
+  --navbar-bg: rgba(255, 255, 255, 0.95);
+}
+
+body {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: 'Cardo', serif;
+  line-height: 1.6;
+}
+
+/* Özel sınıflar */
+.text-cardo {
+  font-family: 'Cardo', serif;
+}
+
+.bg-cream {
+  background-color: #ffffff;
+}
+
+.bg-off-white {
+  background-color: #f8f8f8;
+}
+
+.text-black-custom {
+  color: #000000;
+}
+
+.text-gray-custom {
+  color: #333333;
+}
+
+.bg-soft {
+  background-color: #f8f8f8;
+}
+
+.bg-softer {
+  background-color: #f0f0f0;
+}
+
+.border-soft {
+  border-color: #e5e5e5;
+}
