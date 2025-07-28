@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mohammed Nijim - Sosyoloji Öğrencisi",
+  title: "MOHAMMED NIJIM",
   description: "Mohammed Nijim'in kişisel web sitesi - Sosyoloji araştırmaları ve akademik çalışmaları",
 };
 
