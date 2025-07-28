@@ -17,27 +17,10 @@ async function getBioData() {
     return response.json();
   } catch (error) {
     console.error('Error fetching bio data:', error);
-    // Varsayılan bio içeriği
+    // API'den veri çekilemezse boş içerik döndür
     return {
-      content: `I am a PhD candidate in Sociology at Carleton University, with research interests in Palestine-Israel, genocide studies, political economy, and settler colonialism. I anticipate completing my dissertation by the end of 2025. My work focuses on the ongoing genocide in the Gaza Strip and the role of Israeli settler violence in transforming Palestinian society.
-
-My dissertation, titled Relational Sociology: Genocide and Settler Colonialism in Gaza, draws on in-depth interviews with genocide survivors from Gaza. It examines settler violence through the lenses of relational sociology and Indigenous epistemologies, particularly oral histories, to both analyze the nature of destruction and explore possibilities for justice and co-resistance.
-
-The empirical chapters investigate:
-• The social destruction caused by genocide, using the theoretical frameworks of Norbert Elias, Martin Shaw, and Christopher Powell.
-• The use of forced displacement, starvation, and mass killing as key techniques of genocidal warfare.
-• Acts of Palestinian resistance, including the vital role of women in sustaining public Sumud (steadfastness).
-
-The final chapter explores how relational sociology can offer tools to reimagine alternative futures, grounded in solidarity and shared struggle with other Indigenous communities globally.
-
-I have published an article based on this theoretical approach in Critical Sociology, and previously published in the International Journal of Human Rights, alongside co-authored pieces and others currently under review.`,
-      researchFocus: `The social destruction caused by genocide, using the theoretical frameworks of Norbert Elias, Martin Shaw, and Christopher Powell.
-
-The use of forced displacement, starvation, and mass killing as key techniques of genocidal warfare.
-
-Acts of Palestinian resistance, including the vital role of women in sustaining public Sumud (steadfastness).
-
-How relational sociology can offer tools to reimagine alternative futures, grounded in solidarity and shared struggle with other Indigenous communities globally.`
+      content: '',
+      researchFocus: ''
     };
   }
 }
@@ -46,10 +29,10 @@ export default async function Home() {
   const bioData = await getBioData();
   
   // Bio içeriğini paragraflara böl
-  const paragraphs = bioData.content.split('\n\n').filter(p => p.trim());
+  const paragraphs = bioData.content ? bioData.content.split('\n\n').filter(p => p.trim()) : [];
   
   // Research focus içeriğini paragraflara böl
-  const researchItems = bioData.researchFocus.split('\n\n').filter(p => p.trim());
+  const researchItems = bioData.researchFocus ? bioData.researchFocus.split('\n\n').filter(p => p.trim()) : [];
 
   return (
     <main className="min-h-screen bg-cream">
@@ -63,11 +46,17 @@ export default async function Home() {
             <div className="hero-bio">
               <div className="hero-bio-content">
                 <div className="space-y-6 text-black-custom leading-relaxed">
-                  {paragraphs.map((paragraph, index) => (
-                    <p key={index} className="hero-text">
-                      {paragraph}
+                  {paragraphs.length > 0 ? (
+                    paragraphs.map((paragraph, index) => (
+                      <p key={index} className="hero-text">
+                        {paragraph}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="hero-text text-gray-500 italic">
+                      Bio content will appear here once updated from admin panel.
                     </p>
-                  ))}
+                  )}
                 </div>
               </div>
               
@@ -75,14 +64,20 @@ export default async function Home() {
                 <h3 className="hero-research-title">
                   Research Focus
                 </h3>
-                <ul className="hero-research-list">
-                  {researchItems.map((item, index) => (
-                    <li key={index} className="hero-research-item">
-                      <span className="hero-research-bullet"></span>
-                      <span className="hero-research-text">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                {researchItems.length > 0 ? (
+                  <ul className="hero-research-list">
+                    {researchItems.map((item, index) => (
+                      <li key={index} className="hero-research-item">
+                        <span className="hero-research-bullet"></span>
+                        <span className="hero-research-text">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="hero-text text-gray-500 italic">
+                    Research focus content will appear here once updated from admin panel.
+                  </p>
+                )}
               </div>
             </div>
             
