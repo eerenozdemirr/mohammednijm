@@ -1,47 +1,58 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Image from 'next/image';
 import Link from 'next/link';
 
-// Bio verilerini getiren fonksiyon
-async function getBioData() {
-  try {
-    // Server-side rendering için tam URL kullan
-    const baseUrl = process.env.NODE_ENV === 'production' 
-      ? 'https://mohammednijm.com' 
-      : 'http://localhost:3000';
-    
-    const response = await fetch(`${baseUrl}/api/bio`, {
-      cache: 'no-store',
-      next: { revalidate: 0 }
-    });
-    
-    if (!response.ok) {
-      throw new Error('Failed to fetch bio data');
-    }
-    
-    return response.json();
-  } catch (error) {
-    console.error('Error fetching bio data:', error);
-    // API'den veri çekilemezse boş içerik döndür
-    return {
-      content: '',
-      researchFocus: ''
-    };
-  }
+interface BioData {
+  content: string;
+  researchFocus: string;
 }
 
-// Dynamic rendering için export
-export const dynamic = 'force-dynamic';
+export default function Home() {
+  const [bioData, setBioData] = useState<BioData>({ content: '', researchFocus: '' });
+  const [isLoading, setIsLoading] = useState(true);
 
-export default async function Home() {
-  const bioData = await getBioData();
-  
+  useEffect(() => {
+    fetchBioData();
+  }, []);
+
+  const fetchBioData = async () => {
+    try {
+      const response = await fetch('/api/bio');
+      if (!response.ok) {
+        throw new Error('Failed to fetch bio data');
+      }
+      const data = await response.json();
+      setBioData(data);
+    } catch (error) {
+      console.error('Error fetching bio data:', error);
+      setBioData({ content: '', researchFocus: '' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Bio içeriğini paragraflara böl
   const paragraphs = bioData.content ? bioData.content.split('\n\n').filter(p => p.trim()) : [];
   
   // Research focus içeriğini paragraflara böl
   const researchItems = bioData.researchFocus ? bioData.researchFocus.split('\n\n').filter(p => p.trim()) : [];
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-cream">
+        <Navbar />
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin text-4xl mb-4">...</div>
+            <p className="text-gray-600">Loading...</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-cream">
