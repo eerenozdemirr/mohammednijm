@@ -9,9 +9,13 @@ export async function GET() {
     
     let bio: any = await (Bio as any).findOne();
     
-    // Eğer bio yoksa, varsayılan bio oluştur
+    // Eğer bio yoksa, boş bir obje döndür
     if (!bio) {
-      bio = await (Bio as any).create({});
+      return NextResponse.json({
+        content: '',
+        researchFocus: '',
+        updatedAt: new Date()
+      });
     }
     
     return NextResponse.json(bio);
