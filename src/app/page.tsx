@@ -44,11 +44,11 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-cream">
         <Navbar />
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <div className="animate-spin text-4xl mb-4">...</div>
-            <p className="text-gray-600">Loading...</p>
-          </div>
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p className="loading-text">
+            Loading content<span className="loading-dots">...</span>
+          </p>
         </div>
       </main>
     );
