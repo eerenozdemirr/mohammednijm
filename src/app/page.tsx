@@ -65,7 +65,7 @@ export default function Home() {
             {/* Sol taraf - Bio */}
             <div className="hero-bio">
               <div className="hero-bio-content">
-                <div className="space-y-6 text-black-custom leading-relaxed">
+                <div className="hero-bio-text">
                   {paragraphs.length > 0 ? (
                     paragraphs.map((paragraph, index) => (
                       <p key={index} className="hero-text">
@@ -73,14 +73,14 @@ export default function Home() {
                       </p>
                     ))
                   ) : (
-                    <p className="hero-text text-gray-500 italic">
+                    <p className="hero-text hero-placeholder">
                       Bio content will appear here once updated from admin panel.
                     </p>
                   )}
                 </div>
               </div>
               
-              <div className="space-y-6 mt-8">
+              <div className="hero-research-section">
                 <h3 className="hero-research-title">
                   Research Focus
                 </h3>
@@ -94,7 +94,7 @@ export default function Home() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="hero-text text-gray-500 italic">
+                  <p className="hero-text hero-placeholder">
                     Research focus content will appear here once updated from admin panel.
                   </p>
                 )}

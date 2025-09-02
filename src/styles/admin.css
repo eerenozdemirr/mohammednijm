@@ -4,6 +4,25 @@
   background: var(--background);
 }
 
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.admin-button-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.research-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
 .admin-main {
   padding-top: 6rem;
   padding-left: 1rem;

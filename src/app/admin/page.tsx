@@ -326,7 +326,7 @@ export default function AdminPage() {
       <div className="admin-main">
         <div className="admin-card">
           <div className="mb-8">
-            <div className="flex justify-between items-center mb-4">
+            <div className="admin-header">
               <h1 className="admin-title">
                 Admin Dashboard
               </h1>
@@ -533,7 +533,7 @@ export default function AdminPage() {
                           className="admin-textarea"
                         />
                       </div>
-                      <div className="flex gap-2">
+                                              <div className="admin-button-group">
                         <button type="submit" className="admin-button">
                           Save
                         </button>

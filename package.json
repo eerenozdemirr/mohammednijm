@@ -13,7 +13,6 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "autoprefixer": "^10.4.21",
     "mongodb": "^6.18.0",
     "mongoose": "^8.16.4",
     "next": "15.4.3",
@@ -22,13 +21,11 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4.1.12",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.4.3",
-    "tailwindcss": "^4",
     "typescript": "^5"
   }
 }

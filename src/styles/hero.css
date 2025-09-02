@@ -27,6 +27,20 @@
   margin-bottom: 2rem;
 }
 
+.hero-bio-text {
+  color: #000000;
+  line-height: 1.6;
+}
+
+.hero-research-section {
+  margin-top: 2rem;
+}
+
+.hero-placeholder {
+  color: #666666;
+  font-style: italic;
+}
+
 .hero-text {
   color: #000000;
   line-height: 1.6;
