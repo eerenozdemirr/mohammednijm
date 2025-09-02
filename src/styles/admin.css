@@ -315,6 +315,120 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Research Focus Editor */
+.admin-label-help {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+.research-focus-list {
+  margin-bottom: 2rem;
+}
+
+.research-focus-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--secondary);
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.research-focus-bullet {
+  font-size: 1.5rem;
+  color: var(--text-primary);
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+}
+
+.research-focus-content {
+  flex: 1;
+  position: relative;
+}
+
+.research-focus-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-family: 'Cardo', serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--background);
+  resize: vertical;
+  min-height: 60px;
+}
+
+.research-focus-textarea:focus {
+  outline: none;
+  border-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+}
+
+.research-focus-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 24px;
+  height: 24px;
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.research-focus-delete:hover {
+  background: #b91c1c;
+  transform: scale(1.1);
+}
+
+.research-focus-add {
+  width: 100%;
+  padding: 1rem;
+  background: var(--background);
+  border: 2px dashed var(--border);
+  border-radius: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.research-focus-add:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+  background: var(--secondary);
+}
+
+.research-focus-preview {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: var(--secondary);
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.research-focus-preview .admin-preview-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
 /* Logout Button */
 .admin-logout-button {
   padding: 0.75rem 1.5rem;

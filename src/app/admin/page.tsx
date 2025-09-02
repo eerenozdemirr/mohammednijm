@@ -421,19 +421,76 @@ export default function AdminPage() {
 
           {/* Research Focus Tab */}
           {activeTab === 'research' && (
-            <form onSubmit={handleSubmit} className="admin-form">
+            <div className="admin-form">
               <div className="admin-form-group">
-                <label htmlFor="researchFocus" className="admin-label">
-                  Research Focus Content
+                <label className="admin-label">
+                  Research Focus Items
+                  <span className="admin-label-help">Add research focus items one by one. Each item will appear as a bullet point.</span>
                 </label>
-                <textarea
-                  id="researchFocus"
-                  value={researchFocus}
-                  onChange={(e) => setResearchFocus(e.target.value)}
-                  rows={20}
-                  className="admin-textarea"
-                  placeholder="Write your research focus content here..."
-                />
+                
+                {/* Research Focus Items List */}
+                <div className="research-focus-list">
+                  {researchFocus ? researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
+                    <div key={index} className="research-focus-item">
+                      <div className="research-focus-bullet">•</div>
+                      <div className="research-focus-content">
+                        <textarea
+                          value={item}
+                          onChange={(e) => {
+                            const items = researchFocus.split('\n\n').filter(i => i.trim());
+                            items[index] = e.target.value;
+                            setResearchFocus(items.join('\n\n'));
+                          }}
+                          rows={3}
+                          className="research-focus-textarea"
+                          placeholder="Enter research focus item..."
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const items = researchFocus.split('\n\n').filter(i => i.trim());
+                            items.splice(index, 1);
+                            setResearchFocus(items.join('\n\n'));
+                          }}
+                          className="research-focus-delete"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  )) : null}
+                  
+                  {/* Add New Item Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const items = researchFocus ? researchFocus.split('\n\n').filter(i => i.trim()) : [];
+                      items.push('');
+                      setResearchFocus(items.join('\n\n'));
+                    }}
+                    className="research-focus-add"
+                  >
+                    + Add Research Focus Item
+                  </button>
+                </div>
+
+                {/* Preview */}
+                <div className="research-focus-preview">
+                  <h4 className="admin-preview-title">Preview:</h4>
+                  <ul className="hero-research-list">
+                    {researchFocus ? researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
+                      <li key={index} className="hero-research-item">
+                        <span className="hero-research-bullet"></span>
+                        <span className="hero-research-text">{item}</span>
+                      </li>
+                    )) : (
+                      <li className="hero-research-item">
+                        <span className="hero-research-bullet"></span>
+                        <span className="hero-research-text">No items added yet...</span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
               </div>
 
               <div className="admin-button-container">
@@ -446,9 +503,10 @@ export default function AdminPage() {
                 </div>
                 
                 <button
-                  type="submit"
+                  onClick={handleSubmit}
                   disabled={isLoading}
                   className="admin-button"
+                  type="button"
                 >
                   {isLoading ? (
                     <span>
@@ -457,12 +515,12 @@ export default function AdminPage() {
                     </span>
                   ) : (
                     <span>
-                      Update
+                      Update Research Focus
                     </span>
                   )}
                 </button>
               </div>
-            </form>
+            </div>
           )}
 
           {/* Research Items Tab */}
