@@ -62,12 +62,33 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PUT - Research item güncelle
+// PUT - Research item güncelle veya bulk order güncelle
 export async function PUT(request: NextRequest) {
   try {
     await mongoose.connect(process.env.MONGODB_URI!);
     
     const body = await request.json();
+    
+    // Bulk order update için array kontrolü
+    if (Array.isArray(body)) {
+      // Bulk order update
+      const updates = body.map(item => ({
+        updateOne: {
+          filter: { _id: item._id },
+          update: { order: item.order }
+        }
+      }));
+      
+      await (Research as any).bulkWrite(updates);
+      
+      // Güncellenmiş listeyi döndür
+      const updatedItems = await (Research as any).find({})
+        .sort({ order: 1, createdAt: 1 });
+      
+      return NextResponse.json(updatedItems);
+    }
+    
+    // Tek item güncelleme
     const { _id, title, content, order } = body;
     
     if (!_id) {

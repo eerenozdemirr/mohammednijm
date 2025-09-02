@@ -3,6 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import SortableResearchItem from '@/components/SortableResearchItem';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  restrictToVerticalAxis,
+  restrictToParentElement,
+} from '@dnd-kit/modifiers';
 
 interface BioData {
   _id: string;
@@ -32,6 +51,13 @@ export default function AdminPage() {
   const [newResearchContent, setNewResearchContent] = useState('');
   const [editingResearch, setEditingResearch] = useState<ResearchItem | null>(null);
   const router = useRouter();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   // Authentication kontrolü
   useEffect(() => {
@@ -218,6 +244,57 @@ export default function AdminPage() {
   const handleLogout = () => {
     sessionStorage.removeItem('adminAuthenticated');
     router.push('/admin/login');
+  };
+
+  const handleDragEnd = async (event: any) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = researchItems.findIndex(item => item._id === active.id);
+      const newIndex = researchItems.findIndex(item => item._id === over.id);
+
+      const newItems = arrayMove(researchItems, oldIndex, newIndex);
+      
+      // Update order values
+      const updatedItems = newItems.map((item, index) => ({
+        ...item,
+        order: index
+      }));
+
+      // Optimistically update UI
+      setResearchItems(updatedItems);
+
+      // Update database
+      try {
+        const orderUpdates = updatedItems.map(item => ({
+          _id: item._id,
+          order: item.order
+        }));
+
+        const response = await fetch('/api/research', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(orderUpdates),
+        });
+
+        if (response.ok) {
+          const updatedData = await response.json();
+          setResearchItems(updatedData);
+          setMessage('Research items order updated successfully!');
+        } else {
+          // Revert optimistic update
+          setResearchItems(researchItems);
+          setMessage('Error updating order');
+        }
+      } catch (error) {
+        console.error('Error updating order:', error);
+        // Revert optimistic update
+        setResearchItems(researchItems);
+        setMessage('Error updating order');
+      }
+    }
   };
 
   // Loading durumu
@@ -427,67 +504,76 @@ export default function AdminPage() {
 
               {/* Existing Research Items */}
               <div className="admin-form-group">
-                <h3 className="admin-label mb-4">Existing Research Items</h3>
-                {researchItems.map((item, index) => (
-                  <div key={item._id} className="research-item-admin">
-                    {editingResearch?._id === item._id ? (
-                      <form onSubmit={handleUpdateResearch}>
-                        <div className="mb-4">
-                          <label className="admin-label">Title</label>
-                          <input
-                            type="text"
-                            value={editingResearch.title}
-                            onChange={(e) => setEditingResearch({...editingResearch, title: e.target.value})}
-                            className="admin-input"
-                          />
-                        </div>
-                        <div className="mb-4">
-                          <label className="admin-label">Content</label>
-                          <textarea
-                            value={editingResearch.content}
-                            onChange={(e) => setEditingResearch({...editingResearch, content: e.target.value})}
-                            rows={8}
-                            className="admin-textarea"
-                          />
-                        </div>
-                        <div className="flex gap-2">
-                          <button type="submit" className="admin-button">
-                            Save
-                          </button>
-                          <button 
-                            type="button" 
-                            onClick={() => setEditingResearch(null)}
-                            className="admin-button-secondary"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <h4 className="font-semibold">Research {index + 1}</h4>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => setEditingResearch(item)}
-                              className="admin-button-small"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteResearch(item._id)}
-                              className="admin-button-small delete"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                        <p className="text-sm text-gray-600 mb-2">{item.title}</p>
-                        <p className="text-sm">{item.content.substring(0, 100)}...</p>
+                <h3 className="admin-label mb-4">
+                  Existing Research Items 
+                  <span className="text-sm font-normal text-gray-500 ml-2">
+                    (Drag to reorder)
+                  </span>
+                </h3>
+                
+                {editingResearch ? (
+                  // Editing mode - show form
+                  <div className="research-item-admin">
+                    <form onSubmit={handleUpdateResearch}>
+                      <div className="mb-4">
+                        <label className="admin-label">Title</label>
+                        <input
+                          type="text"
+                          value={editingResearch.title}
+                          onChange={(e) => setEditingResearch({...editingResearch, title: e.target.value})}
+                          className="admin-input"
+                        />
                       </div>
-                    )}
+                      <div className="mb-4">
+                        <label className="admin-label">Content</label>
+                        <textarea
+                          value={editingResearch.content}
+                          onChange={(e) => setEditingResearch({...editingResearch, content: e.target.value})}
+                          rows={8}
+                          className="admin-textarea"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="submit" className="admin-button">
+                          Save
+                        </button>
+                        <button 
+                          type="button" 
+                          onClick={() => setEditingResearch(null)}
+                          className="admin-button-secondary"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
                   </div>
-                ))}
+                ) : (
+                  // Normal mode - show sortable list
+                  <DndContext 
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                    modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+                  >
+                    <SortableContext 
+                      items={researchItems.map(item => item._id)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <div className="sortable-list">
+                        {researchItems.map((item, index) => (
+                          <SortableResearchItem
+                            key={item._id}
+                            item={item}
+                            index={index}
+                            onEdit={setEditingResearch}
+                            onDelete={handleDeleteResearch}
+                            isEditing={!!editingResearch}
+                          />
+                        ))}
+                      </div>
+                    </SortableContext>
+                  </DndContext>
+                )}
               </div>
             </div>
           )}

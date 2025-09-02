@@ -388,4 +388,103 @@
     padding: 0.5rem 1rem;
     font-size: 0.8rem;
   }
+}
+
+/* Sortable Research Items */
+.sortable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sortable-research-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background-color: var(--background);
+  transition: all 0.2s ease;
+  cursor: grab;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.sortable-research-item:hover {
+  background-color: var(--secondary);
+  border-color: var(--text-secondary);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sortable-research-item.dragging {
+  cursor: grabbing;
+  z-index: 1000;
+  background-color: #ffffff;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  transform: rotate(2deg);
+  border-color: var(--text-primary);
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+  cursor: grab;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.drag-handle:hover {
+  color: var(--text-primary);
+  background-color: var(--secondary);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.sortable-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Mobile responsive adjustments for sortable items */
+@media (max-width: 768px) {
+  .sortable-research-item {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  
+  .drag-handle {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .sortable-research-item .admin-button-small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .sortable-research-item {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .drag-handle {
+    align-self: flex-start;
+  }
+  
+  .sortable-item-content .flex {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
 } 
