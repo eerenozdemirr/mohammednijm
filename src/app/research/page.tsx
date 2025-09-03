@@ -14,21 +14,9 @@ export default function ResearchPage() {
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [typingText, setTypingText] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     fetchResearchItems();
-  }, []);
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (typingTimeoutRef.current) {
-        clearTimeout(typingTimeoutRef.current);
-      }
-    };
   }, []);
 
   const fetchResearchItems = async () => {
@@ -43,35 +31,13 @@ export default function ResearchPage() {
     }
   };
 
-  const handleItemClick = (itemId: string, content: string) => {
-    // Clear any existing timeout
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
-
+  const handleItemClick = (itemId: string) => {
     if (openItem === itemId) {
       // Aynı item'a tıklandıysa kapat
       setOpenItem(null);
-      setTypingText('');
-      setIsTyping(false);
     } else {
       // Yeni item'a tıklandıysa aç
       setOpenItem(itemId);
-      setTypingText('');
-      setIsTyping(true);
-      
-      // Daktilo efekti - daha hızlı
-      let index = 0;
-      const typeWriter = () => {
-        if (index < content.length) {
-          setTypingText(content.substring(0, index + 1));
-          index++;
-          typingTimeoutRef.current = setTimeout(typeWriter, 15); // 30ms → 15ms (2x hızlı)
-        } else {
-          setIsTyping(false);
-        }
-      };
-      typeWriter();
     }
   };
 
@@ -105,7 +71,7 @@ export default function ResearchPage() {
           {researchItems.map((item, index) => (
             <div key={item._id} className="research-item">
               <button
-                onClick={() => handleItemClick(item._id, item.content)}
+                onClick={() => handleItemClick(item._id)}
                 className="research-item-header"
               >
                 <span className="research-item-title">
@@ -119,14 +85,7 @@ export default function ResearchPage() {
               {openItem === item._id && (
                 <div className="research-item-content open">
                   <div className="research-item-text">
-                    {isTyping ? (
-                      <span className="typing-text">
-                        {typingText}
-                        <span className="typing-cursor">|</span>
-                      </span>
-                    ) : (
-                      <span>{item.content}</span>
-                    )}
+                    {item.content}
                   </div>
                 </div>
               )}

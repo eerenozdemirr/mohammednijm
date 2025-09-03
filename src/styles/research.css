@@ -45,7 +45,8 @@
 
 .research-item:hover {
   border-color: #d0d0d0;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
 }
 
 .research-item-header {
@@ -92,15 +93,17 @@
   padding: 0;
   max-height: 0;
   overflow: hidden;
-  transition: all 0.4s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
+  transform: translateY(-8px);
 }
 
 .research-item-content.open {
   padding: 1.5rem;
-  max-height: 1000px;
+  max-height: 800px;
   opacity: 1;
-  animation: slideDown 0.4s ease-out;
+  transform: translateY(0);
+  animation: contentFadeIn 0.3s ease-out;
 }
 
 .research-item-text {
@@ -111,24 +114,7 @@
   white-space: pre-wrap;
 }
 
-/* Typing Animation */
-.typing-text {
-  font-family: 'Cardo', serif;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: #333333;
-}
-
-.typing-cursor {
-  animation: blink 1s infinite;
-  color: #000000;
-  font-weight: bold;
-}
-
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
+/* Content Animation - Smooth fade in */
 
 /* Empty State */
 .research-empty {
@@ -155,10 +141,10 @@
   }
 }
 
-@keyframes slideDown {
+@keyframes contentFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-5px);
   }
   to {
     opacity: 1;
