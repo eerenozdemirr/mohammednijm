@@ -430,7 +430,7 @@ export default function AdminPage() {
                 
                 {/* Research Focus Items List */}
                 <div className="research-focus-list">
-                  {researchFocus ? researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
+                  {researchFocus && researchFocus.split('\n\n').filter(item => item.trim()).length > 0 ? researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
                     <div key={index} className="research-focus-item">
                       <div className="research-focus-bullet">•</div>
                       <div className="research-focus-content">
@@ -465,7 +465,7 @@ export default function AdminPage() {
                     type="button"
                     onClick={() => {
                       const items = researchFocus ? researchFocus.split('\n\n').filter(i => i.trim()) : [];
-                      items.push('');
+                      items.push('New research focus item...');
                       setResearchFocus(items.join('\n\n'));
                     }}
                     className="research-focus-add"
@@ -478,12 +478,14 @@ export default function AdminPage() {
                 <div className="research-focus-preview">
                   <h4 className="admin-preview-title">Preview:</h4>
                   <ul className="hero-research-list">
-                    {researchFocus ? researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
-                      <li key={index} className="hero-research-item">
-                        <span className="hero-research-bullet"></span>
-                        <span className="hero-research-text">{item}</span>
-                      </li>
-                    )) : (
+                    {researchFocus && researchFocus.split('\n\n').filter(item => item.trim()).length > 0 ? (
+                      researchFocus.split('\n\n').filter(item => item.trim()).map((item, index) => (
+                        <li key={index} className="hero-research-item">
+                          <span className="hero-research-bullet"></span>
+                          <span className="hero-research-text">{item}</span>
+                        </li>
+                      ))
+                    ) : (
                       <li className="hero-research-item">
                         <span className="hero-research-bullet"></span>
                         <span className="hero-research-text">No items added yet...</span>
