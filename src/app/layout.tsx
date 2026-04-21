@@ -8,6 +8,8 @@ import "../styles/admin.css";
 import "../styles/research.css";
 import "../styles/cv.css";
 import "../styles/contact.css";
+import "../styles/visitor-counter.css";
+import VisitorCounter from "@/components/VisitorCounter";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -36,6 +38,7 @@ export default function RootLayout({
         className={`${geistMono.variable} antialiased text-cardo`}
       >
         {children}
+        <VisitorCounter />
       </body>
     </html>
   );
