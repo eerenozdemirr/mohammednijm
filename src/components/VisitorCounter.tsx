@@ -62,7 +62,10 @@ export default function VisitorCounter() {
 
         setCount(data.count);
         lastCountRef.current = data.count;
-        showIncrease(1);
+
+        if (data.incremented) {
+          showIncrease(1);
+        }
       } catch (error) {
         console.error('Visitor counter error:', error);
 

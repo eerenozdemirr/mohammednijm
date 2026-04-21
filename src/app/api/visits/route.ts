@@ -5,6 +5,8 @@ import Visit from '@/models/Visit';
 export const dynamic = 'force-dynamic';
 
 const VISIT_KEY = 'site';
+const VISITOR_COOKIE = 'mohammed_nijim_visitor';
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
 async function getVisitDocument() {
   await connectDB();
@@ -43,8 +45,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const shouldIncrement = body?.increment !== false;
+    const existingVisitor = request.cookies.get(VISITOR_COOKIE)?.value;
+    const shouldIncrement = !existingVisitor;
 
     await connectDB();
 
@@ -63,13 +65,27 @@ export async function POST(request: NextRequest) {
         )
       : await getVisitDocument();
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         count: visit.count,
         incremented: shouldIncrement
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );
+
+    if (shouldIncrement) {
+      response.cookies.set({
+        name: VISITOR_COOKIE,
+        value: crypto.randomUUID(),
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: ONE_YEAR,
+        path: '/'
+      });
+    }
+
+    return response;
   } catch (error) {
     console.error('Visit count update error:', error);
     return NextResponse.json(
