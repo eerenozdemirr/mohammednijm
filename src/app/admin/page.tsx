@@ -342,6 +342,8 @@ export default function AdminPage() {
         body: JSON.stringify(updateData),
       });
 
+      if (response.status === 401) return handleUnauthorized();
+
       if (response.ok) {
         const updatedBio = await response.json();
         setBioData(updatedBio);
@@ -379,6 +381,8 @@ export default function AdminPage() {
           order: researchItems.length,
         }),
       });
+
+      if (response.status === 401) return handleUnauthorized();
 
       if (response.ok) {
         const newResearch = await response.json();
@@ -418,6 +422,8 @@ export default function AdminPage() {
         }),
       });
 
+      if (response.status === 401) return handleUnauthorized();
+
       if (response.ok) {
         const updatedResearch = await response.json();
         setResearchItems(researchItems.map(item => 
@@ -446,6 +452,8 @@ export default function AdminPage() {
       const response = await fetch(`/api/research?id=${id}`, {
         method: 'DELETE',
       });
+
+      if (response.status === 401) return handleUnauthorized();
 
       if (response.ok) {
         setResearchItems(researchItems.filter(item => item._id !== id));
@@ -499,6 +507,11 @@ export default function AdminPage() {
           },
           body: JSON.stringify(orderUpdates),
         });
+
+        if (response.status === 401) {
+          setResearchItems(researchItems);
+          return handleUnauthorized();
+        }
 
         if (response.ok) {
           const updatedData = await response.json();

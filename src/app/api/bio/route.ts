@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Bio from '@/models/Bio';
+import { isAdmin } from '@/lib/adminAuth';
 
 // GET - Bio verilerini getir
 export async function GET() {
@@ -30,6 +31,10 @@ export async function GET() {
 
 // PUT - Bio verilerini güncelle
 export async function PUT(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { content, researchFocus } = await request.json();
     

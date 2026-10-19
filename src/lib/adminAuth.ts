@@ -3,9 +3,9 @@ import { NextRequest } from 'next/server';
 
 export const ADMIN_COOKIE = 'admin_session';
 
-// ADMIN_PASSWORD env'i tanımlıysa o kullanılır, yoksa eski şifre geçerli kalır
+// Şifre sadece env'den okunur; tanımlı değilse hiç kimse giriş yapamaz
 function getPassword() {
-  return process.env.ADMIN_PASSWORD || 'alipalastine123';
+  return process.env.ADMIN_PASSWORD || '';
 }
 
 function sign(password: string) {
@@ -19,6 +19,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export function checkPassword(input: string) {
+  if (!getPassword()) return false;
   return safeEqual(sign(input), sign(getPassword()));
 }
 
@@ -27,6 +28,7 @@ export function createSessionToken() {
 }
 
 export function isAdmin(request: NextRequest) {
+  if (!getPassword()) return false;
   const token = request.cookies.get(ADMIN_COOKIE)?.value;
   return !!token && safeEqual(token, createSessionToken());
 }

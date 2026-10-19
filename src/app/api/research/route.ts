@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdmin } from '@/lib/adminAuth';
 import mongoose from 'mongoose';
 
 // Research Schema
@@ -31,6 +32,10 @@ export async function GET() {
 
 // POST - Yeni research item ekle
 export async function POST(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     await mongoose.connect(process.env.MONGODB_URI!);
     
@@ -64,6 +69,10 @@ export async function POST(request: NextRequest) {
 
 // PUT - Research item güncelle veya bulk order güncelle
 export async function PUT(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     await mongoose.connect(process.env.MONGODB_URI!);
     
@@ -123,6 +132,10 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Research item sil
 export async function DELETE(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     await mongoose.connect(process.env.MONGODB_URI!);
     
