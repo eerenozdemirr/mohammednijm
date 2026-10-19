@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '@/components/Navbar';
+import { useSettings } from '@/components/SettingsProvider';
 
 interface ResearchItem {
   _id: string;
@@ -11,6 +12,7 @@ interface ResearchItem {
 }
 
 export default function ResearchPage() {
+  const { researchTitle, researchSubtitle } = useSettings();
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -61,10 +63,12 @@ export default function ResearchPage() {
       
       <div className="research-container">
         <div className="research-header">
-          <h1 className="research-title">Research</h1>
-          <p className="research-subtitle">
-            My research areas and studies
-          </p>
+          <h1 className="research-title">{researchTitle}</h1>
+          {researchSubtitle && (
+            <p className="research-subtitle">
+              {researchSubtitle}
+            </p>
+          )}
         </div>
 
         <div className="research-list">

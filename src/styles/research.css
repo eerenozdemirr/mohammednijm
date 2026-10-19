@@ -59,7 +59,7 @@
   justify-content: space-between;
   align-items: center;
   transition: all 0.3s ease;
-  font-family: 'Cardo', serif;
+  font-family: var(--site-font, 'Cardo', serif);
 }
 
 .research-item-header:hover {

@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar';
 import { useSettings } from '@/components/SettingsProvider';
 
 export default function CVPage() {
-  const { siteName } = useSettings();
+  const { siteName, cvTitle, cvDownloadText } = useSettings();
 
   return (
     <main className="min-h-screen bg-white">
@@ -13,9 +13,9 @@ export default function CVPage() {
       
       <div className="cv-container">
         <div className="cv-header">
-          <h1 className="cv-title">CV</h1>
+          <h1 className="cv-title">{cvTitle}</h1>
           <a href="/api/cv?download=1" className="cv-download-link">
-            Download CV
+            {cvDownloadText}
           </a>
         </div>
 

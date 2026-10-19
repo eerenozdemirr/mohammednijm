@@ -1,9 +1,9 @@
 'use client';
 
 import React, { createContext, useContext } from 'react';
-import { DEFAULT_SETTINGS, SiteSettingsData } from '@/lib/settings-defaults';
+import { DEFAULT_PHOTO_URL, DEFAULT_SETTINGS, SiteSettingsData } from '@/lib/settings-defaults';
 
-const SettingsContext = createContext<SiteSettingsData>(DEFAULT_SETTINGS);
+const SettingsContext = createContext<SiteSettingsData>({ ...DEFAULT_SETTINGS, photoUrl: DEFAULT_PHOTO_URL });
 
 export function SettingsProvider({
   settings,

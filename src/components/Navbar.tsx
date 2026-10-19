@@ -5,7 +5,7 @@ import { useSettings } from '@/components/SettingsProvider';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { siteName } = useSettings();
+  const { siteName, navAbout, navResearch, navCv, navContact } = useSettings();
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -22,16 +22,16 @@ const Navbar = () => {
           {/* Sol taraftaki linkler - Desktop */}
           <div className="navbar-links">
             <a href="/" className="navbar-link">
-              About
+              {navAbout}
             </a>
             <a href="/research" className="navbar-link">
-              Research
+              {navResearch}
             </a>
             <a href="/cv" className="navbar-link">
-              CV
+              {navCv}
             </a>
             <a href="/contact" className="navbar-link">
-              Contact
+              {navContact}
             </a>
           </div>
 
@@ -59,16 +59,16 @@ const Navbar = () => {
       {/* Mobile Menu */}
       <div className={`navbar-mobile-menu ${isMobileMenuOpen ? 'active' : ''}`}>
         <a href="/" className="navbar-mobile-link" onClick={closeMobileMenu}>
-          About
+          {navAbout}
         </a>
         <a href="/research" className="navbar-mobile-link" onClick={closeMobileMenu}>
-          Research
+          {navResearch}
         </a>
         <a href="/cv" className="navbar-mobile-link" onClick={closeMobileMenu}>
-          CV
+          {navCv}
         </a>
         <a href="/contact" className="navbar-mobile-link" onClick={closeMobileMenu}>
-          Contact
+          {navContact}
         </a>
       </div>
     </nav>

@@ -21,7 +21,7 @@ export default function ContactPage() {
       
       <div className="contact-container">
         <div className="contact-header">
-          <h1 className="contact-title">Contact</h1>
+          <h1 className="contact-title">{settings.contactTitle}</h1>
         </div>
 
         <div className="contact-content">

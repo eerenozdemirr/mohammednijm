@@ -1,11 +1,23 @@
 import mongoose from 'mongoose';
 
 const SiteSettingsSchema = new mongoose.Schema({
-  siteName: { type: String, default: '' },
-  email: { type: String, default: '' },
-  linkedin: { type: String, default: '' },
-  twitter: { type: String, default: '' },
-  instagram: { type: String, default: '' },
+  siteName: { type: String },
+  siteDescription: { type: String },
+  fontFamily: { type: String },
+  email: { type: String },
+  linkedin: { type: String },
+  twitter: { type: String },
+  instagram: { type: String },
+  navAbout: { type: String },
+  navResearch: { type: String },
+  navCv: { type: String },
+  navContact: { type: String },
+  researchFocusTitle: { type: String },
+  researchTitle: { type: String },
+  researchSubtitle: { type: String },
+  contactTitle: { type: String },
+  cvTitle: { type: String },
+  cvDownloadText: { type: String },
 }, {
   timestamps: true
 });

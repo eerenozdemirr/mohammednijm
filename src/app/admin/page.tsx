@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSettings } from '@/components/SettingsProvider';
-import { SiteSettingsData } from '@/lib/settings-defaults';
+import { FONT_OPTIONS, SiteSettingsData } from '@/lib/settings-defaults';
 import Navbar from '@/components/Navbar';
 import SortableResearchItem from '@/components/SortableResearchItem';
 import {
@@ -46,6 +46,45 @@ interface ResearchItem {
   order: number;
 }
 
+type FieldType = 'text' | 'url' | 'email' | 'textarea' | 'font';
+const settingsGroups: {
+  title: string;
+  fields: [keyof SiteSettingsData, string, string, FieldType, string][];
+}[] = [
+  {
+    title: 'General',
+    fields: [
+      ['siteName', 'Name', 'Shown in the navigation bar, browser tab and when the link is shared.', 'text', 'Mohammed Nijim'],
+      ['siteDescription', 'Share description', 'Short text shown under the name when the link is shared and in search results (max 300).', 'textarea', 'Personal website of...'],
+      ['fontFamily', 'Site font', '', 'font', ''],
+    ],
+  },
+  {
+    title: 'Social links (leave empty to hide)',
+    fields: [
+      ['linkedin', 'LinkedIn link', 'Full profile link, e.g. https://www.linkedin.com/in/...', 'url', 'https://www.linkedin.com/in/...'],
+      ['twitter', 'X (Twitter) link', '', 'url', 'https://x.com/...'],
+      ['instagram', 'Instagram link', '', 'url', 'https://www.instagram.com/...'],
+      ['email', 'Email', '', 'email', 'name@example.com'],
+    ],
+  },
+  {
+    title: 'Page texts',
+    fields: [
+      ['navAbout', 'Menu: first link', '', 'text', 'About'],
+      ['navResearch', 'Menu: research link', '', 'text', 'Research'],
+      ['navCv', 'Menu: CV link', '', 'text', 'CV'],
+      ['navContact', 'Menu: contact link', '', 'text', 'Contact'],
+      ['researchFocusTitle', 'Home page: research focus heading', '', 'text', 'Research Focus'],
+      ['researchTitle', 'Research page: title', '', 'text', 'Research'],
+      ['researchSubtitle', 'Research page: subtitle', '', 'text', 'My research areas and studies'],
+      ['cvTitle', 'CV page: title', '', 'text', 'CV'],
+      ['cvDownloadText', 'CV page: download button', '', 'text', 'Download CV'],
+      ['contactTitle', 'Contact page: title', '', 'text', 'Contact'],
+    ],
+  },
+];
+
 export default function AdminPage() {
   const [bioData, setBioData] = useState<BioData | null>(null);
   const [content, setContent] = useState('');
@@ -53,7 +92,7 @@ export default function AdminPage() {
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const [activeTab, setActiveTab] = useState<'bio' | 'research' | 'researchItems' | 'settings' | 'cv'>('bio');
+  const [activeTab, setActiveTab] = useState<'bio' | 'research' | 'researchItems' | 'settings' | 'photo' | 'cv'>('bio');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [newResearchTitle, setNewResearchTitle] = useState('');
@@ -63,6 +102,9 @@ export default function AdminPage() {
   const [settingsForm, setSettingsForm] = useState<SiteSettingsData>(currentSettings);
   const [cvMeta, setCvMeta] = useState<CvMeta | null>(null);
   const [cvFile, setCvFile] = useState<File | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
+  const [photoUrl, setPhotoUrl] = useState(currentSettings.photoUrl);
   const router = useRouter();
 
   const sensors = useSensors(
@@ -159,6 +201,92 @@ export default function AdminPage() {
     } catch (error) {
       console.error('Error updating settings:', error);
       setMessage('Error updating site settings');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Büyük fotoğrafları yüklemeden önce küçült (hem hız hem paylaşım önizlemesi için)
+  const compressImage = (file: File): Promise<Blob> =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(objectUrl);
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('compress failed'))), 'image/jpeg', 0.85);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Could not read image'));
+      };
+      img.src = objectUrl;
+    });
+
+  const handlePhotoSelect = (file: File | null) => {
+    setPhotoFile(file);
+    setPhotoPreview(file ? URL.createObjectURL(file) : '');
+  };
+
+  const handleUploadPhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!photoFile) {
+      setMessage('Please choose an image first');
+      return;
+    }
+
+    setIsLoading(true);
+    setMessage('');
+
+    try {
+      const blob = await compressImage(photoFile);
+      const formData = new FormData();
+      formData.append('file', blob, 'photo.jpg');
+
+      const response = await fetch('/api/photo', { method: 'POST', body: formData });
+
+      if (response.status === 401) return handleUnauthorized();
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        const settings = await (await fetch('/api/settings')).json();
+        setPhotoUrl(settings.photoUrl);
+        handlePhotoSelect(null);
+        setMessage('Photo updated successfully!');
+      } else {
+        setMessage(data.error || 'Error uploading photo');
+      }
+    } catch (error) {
+      console.error('Error uploading photo:', error);
+      setMessage('Error uploading photo');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPhoto = async () => {
+    if (!confirm('Go back to the original photo?')) return;
+    setIsLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch('/api/photo', { method: 'DELETE' });
+      if (response.status === 401) return handleUnauthorized();
+      if (response.ok) {
+        const settings = await (await fetch('/api/settings')).json();
+        setPhotoUrl(settings.photoUrl);
+        setMessage('Photo reset successfully!');
+      } else {
+        setMessage('Error resetting photo');
+      }
+    } catch (error) {
+      console.error('Error resetting photo:', error);
+      setMessage('Error resetting photo');
     } finally {
       setIsLoading(false);
     }
@@ -462,6 +590,12 @@ export default function AdminPage() {
               Site Settings
             </button>
             <button
+              onClick={() => setActiveTab('photo')}
+              className={`admin-tab ${activeTab === 'photo' ? 'active' : ''}`}
+            >
+              Photo
+            </button>
+            <button
               onClick={() => setActiveTab('cv')}
               className={`admin-tab ${activeTab === 'cv' ? 'active' : ''}`}
             >
@@ -746,34 +880,96 @@ export default function AdminPage() {
           {/* Site Settings Tab */}
           {activeTab === 'settings' && (
             <form onSubmit={handleSaveSettings} className="admin-form">
-              {([
-                ['siteName', 'Name', 'Shown in the navigation bar and browser tab title.', 'text', 'Mohammed Nijim'],
-                ['linkedin', 'LinkedIn link', 'Full profile link, e.g. https://www.linkedin.com/in/...', 'url', 'https://www.linkedin.com/in/...'],
-                ['twitter', 'X (Twitter) link', '', 'url', 'https://x.com/...'],
-                ['instagram', 'Instagram link', '', 'url', 'https://www.instagram.com/...'],
-                ['email', 'Email', '', 'email', 'name@example.com'],
-              ] as const).map(([key, label, help, type, placeholder]) => (
-                <div className="admin-form-group" key={key}>
-                  <label htmlFor={key} className="admin-label">
-                    {label}
-                    {help && <span className="admin-label-help">{help}</span>}
-                  </label>
-                  <input
-                    id={key}
-                    type={type}
-                    value={settingsForm[key]}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
-                    className="admin-input"
-                    placeholder={placeholder}
-                    required={key === 'siteName'}
-                  />
+              {settingsGroups.map((group) => (
+                <div key={group.title}>
+                  <h3 className="admin-label mb-4">{group.title}</h3>
+                  {group.fields.map(([key, label, help, type, placeholder]) => (
+                    <div className="admin-form-group" key={key}>
+                      <label htmlFor={key} className="admin-label">
+                        {label}
+                        {help && <span className="admin-label-help">{help}</span>}
+                      </label>
+                      {type === 'textarea' ? (
+                        <textarea
+                          id={key}
+                          value={settingsForm[key]}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
+                          rows={3}
+                          maxLength={300}
+                          className="admin-textarea"
+                          placeholder={placeholder}
+                        />
+                      ) : type === 'font' ? (
+                        <>
+                          <select
+                            id={key}
+                            value={settingsForm[key]}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
+                            className="admin-input"
+                          >
+                            {FONT_OPTIONS.map((font) => (
+                              <option key={font.id} value={font.id}>{font.label}</option>
+                            ))}
+                          </select>
+                          <p className="admin-subtitle" style={{ fontFamily: FONT_OPTIONS.find((f) => f.id === settingsForm[key])?.css, marginTop: '0.75rem' }}>
+                            The quick brown fox jumps over the lazy dog. 0123456789
+                          </p>
+                        </>
+                      ) : (
+                        <input
+                          id={key}
+                          type={type}
+                          value={settingsForm[key]}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
+                          className="admin-input"
+                          placeholder={placeholder}
+                          required={key === 'siteName'}
+                        />
+                      )}
+                    </div>
+                  ))}
                 </div>
               ))}
 
               <div className="admin-button-container">
-                <div></div>
+                <div className="admin-timestamp">
+                  <span>Share preview (WhatsApp, etc.) can take a while to refresh on the other side.</span>
+                </div>
                 <button type="submit" disabled={isLoading} className="admin-button">
                   {isLoading ? 'Saving...' : 'Save Settings'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Photo Tab */}
+          {activeTab === 'photo' && (
+            <form onSubmit={handleUploadPhoto} className="admin-form">
+              <div className="admin-form-group">
+                <label className="admin-label">
+                  Home page photo
+                  <span className="admin-label-help">Also used as the preview image when the link is shared (WhatsApp, X, LinkedIn...).</span>
+                </label>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photoPreview || photoUrl}
+                  alt="Current photo"
+                  style={{ maxWidth: '16rem', width: '100%', borderRadius: '0.75rem', marginBottom: '1rem' }}
+                />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handlePhotoSelect(e.target.files?.[0] || null)}
+                  className="admin-input"
+                />
+              </div>
+
+              <div className="admin-button-container">
+                <button type="button" onClick={handleResetPhoto} disabled={isLoading} className="admin-button-secondary">
+                  Use original photo
+                </button>
+                <button type="submit" disabled={isLoading || !photoFile} className="admin-button">
+                  {isLoading ? 'Uploading...' : 'Upload Photo'}
                 </button>
               </div>
             </form>

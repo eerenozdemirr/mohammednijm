@@ -22,13 +22,13 @@
 body {
   background-color: #ffffff;
   color: #000000;
-  font-family: 'Cardo', serif;
+  font-family: var(--site-font, 'Cardo', serif);
   line-height: 1.6;
 }
 
 /* Özel sınıflar */
 .text-cardo {
-  font-family: 'Cardo', serif;
+  font-family: var(--site-font, 'Cardo', serif);
 }
 
 .bg-cream {
