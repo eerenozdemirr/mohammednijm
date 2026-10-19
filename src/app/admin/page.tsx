@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSettings } from '@/components/SettingsProvider';
+import { SiteSettingsData } from '@/lib/settings-defaults';
 import Navbar from '@/components/Navbar';
 import SortableResearchItem from '@/components/SortableResearchItem';
 import {
@@ -30,6 +32,13 @@ interface BioData {
   updatedAt: string;
 }
 
+interface CvMeta {
+  uploaded: boolean;
+  fileName?: string;
+  size?: number;
+  updatedAt?: string;
+}
+
 interface ResearchItem {
   _id: string;
   title: string;
@@ -44,12 +53,16 @@ export default function AdminPage() {
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const [activeTab, setActiveTab] = useState<'bio' | 'research' | 'researchItems'>('bio');
+  const [activeTab, setActiveTab] = useState<'bio' | 'research' | 'researchItems' | 'settings' | 'cv'>('bio');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [newResearchTitle, setNewResearchTitle] = useState('');
   const [newResearchContent, setNewResearchContent] = useState('');
   const [editingResearch, setEditingResearch] = useState<ResearchItem | null>(null);
+  const currentSettings = useSettings();
+  const [settingsForm, setSettingsForm] = useState<SiteSettingsData>(currentSettings);
+  const [cvMeta, setCvMeta] = useState<CvMeta | null>(null);
+  const [cvFile, setCvFile] = useState<File | null>(null);
   const router = useRouter();
 
   const sensors = useSensors(
@@ -79,6 +92,7 @@ export default function AdminPage() {
     if (isAuthenticated) {
       fetchBio();
       fetchResearchItems();
+      fetchCvMeta();
     }
   }, [isAuthenticated]);
 
@@ -103,6 +117,84 @@ export default function AdminPage() {
     } catch (error) {
       console.error('Error fetching research items:', error);
       setMessage('Error loading research items');
+    }
+  };
+
+  const fetchCvMeta = async () => {
+    try {
+      const response = await fetch('/api/cv?meta=1');
+      setCvMeta(await response.json());
+    } catch (error) {
+      console.error('Error fetching CV info:', error);
+    }
+  };
+
+  // Sunucu oturumu düştüyse tekrar girişe yönlendir
+  const handleUnauthorized = () => {
+    sessionStorage.removeItem('adminAuthenticated');
+    router.push('/admin/login');
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settingsForm),
+      });
+
+      if (response.status === 401) return handleUnauthorized();
+      const data = await response.json();
+
+      if (response.ok) {
+        setSettingsForm(data);
+        setMessage('Site settings updated successfully!');
+      } else {
+        setMessage(data.error || 'Error updating site settings');
+      }
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      setMessage('Error updating site settings');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUploadCv = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cvFile) {
+      setMessage('Please choose a PDF file first');
+      return;
+    }
+
+    setIsLoading(true);
+    setMessage('');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', cvFile);
+
+      const response = await fetch('/api/cv', { method: 'POST', body: formData });
+
+      if (response.status === 401) return handleUnauthorized();
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        setCvMeta(data);
+        setCvFile(null);
+        setMessage('CV uploaded successfully!');
+      } else {
+        setMessage(data.error || 'Error uploading CV');
+      }
+    } catch (error) {
+      console.error('Error uploading CV:', error);
+      setMessage('Error uploading CV');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -241,7 +333,8 @@ export default function AdminPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch('/api/admin/login', { method: 'DELETE' }).catch(() => {});
     sessionStorage.removeItem('adminAuthenticated');
     router.push('/admin/login');
   };
@@ -361,6 +454,18 @@ export default function AdminPage() {
               className={`admin-tab ${activeTab === 'researchItems' ? 'active' : ''}`}
             >
               Research Items
+            </button>
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`admin-tab ${activeTab === 'settings' ? 'active' : ''}`}
+            >
+              Site Settings
+            </button>
+            <button
+              onClick={() => setActiveTab('cv')}
+              className={`admin-tab ${activeTab === 'cv' ? 'active' : ''}`}
+            >
+              CV
             </button>
           </div>
 
@@ -638,8 +743,80 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* Site Settings Tab */}
+          {activeTab === 'settings' && (
+            <form onSubmit={handleSaveSettings} className="admin-form">
+              {([
+                ['siteName', 'Name', 'Shown in the navigation bar and browser tab title.', 'text', 'Mohammed Nijim'],
+                ['linkedin', 'LinkedIn link', 'Full profile link, e.g. https://www.linkedin.com/in/...', 'url', 'https://www.linkedin.com/in/...'],
+                ['twitter', 'X (Twitter) link', '', 'url', 'https://x.com/...'],
+                ['instagram', 'Instagram link', '', 'url', 'https://www.instagram.com/...'],
+                ['email', 'Email', '', 'email', 'name@example.com'],
+              ] as const).map(([key, label, help, type, placeholder]) => (
+                <div className="admin-form-group" key={key}>
+                  <label htmlFor={key} className="admin-label">
+                    {label}
+                    {help && <span className="admin-label-help">{help}</span>}
+                  </label>
+                  <input
+                    id={key}
+                    type={type}
+                    value={settingsForm[key]}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, [key]: e.target.value })}
+                    className="admin-input"
+                    placeholder={placeholder}
+                    required={key === 'siteName'}
+                  />
+                </div>
+              ))}
+
+              <div className="admin-button-container">
+                <div></div>
+                <button type="submit" disabled={isLoading} className="admin-button">
+                  {isLoading ? 'Saving...' : 'Save Settings'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* CV Tab */}
+          {activeTab === 'cv' && (
+            <form onSubmit={handleUploadCv} className="admin-form">
+              <div className="admin-form-group">
+                <label htmlFor="cvFile" className="admin-label">
+                  Upload new CV
+                  <span className="admin-label-help">PDF only, max 4 MB. The new file replaces the current CV immediately.</span>
+                </label>
+                <input
+                  id="cvFile"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={(e) => setCvFile(e.target.files?.[0] || null)}
+                  className="admin-input"
+                />
+              </div>
+
+              <div className="admin-button-container">
+                <div className="admin-timestamp">
+                  {cvMeta?.uploaded ? (
+                    <span>
+                      Current: {cvMeta.fileName} ({Math.round((cvMeta.size || 0) / 1024)} KB), uploaded {cvMeta.updatedAt ? new Date(cvMeta.updatedAt).toLocaleString('en-US') : ''}
+                    </span>
+                  ) : (
+                    <span>No CV uploaded from admin yet (the original file is shown)</span>
+                  )}
+                  {' · '}
+                  <a href="/cv" target="_blank" rel="noopener noreferrer">View CV page</a>
+                </div>
+                <button type="submit" disabled={isLoading || !cvFile} className="admin-button">
+                  {isLoading ? 'Uploading...' : 'Upload CV'}
+                </button>
+              </div>
+            </form>
+          )}
+
           {/* Preview Section */}
-          {activeTab !== 'researchItems' && (
+          {(activeTab === 'bio' || activeTab === 'research') && (
             <div className="admin-preview">
               <h3 className="admin-preview-title">
                 Preview

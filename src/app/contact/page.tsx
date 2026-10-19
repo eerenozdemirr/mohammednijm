@@ -2,30 +2,18 @@
 
 import React from 'react';
 import Navbar from '@/components/Navbar';
+import { useSettings } from '@/components/SettingsProvider';
 
 export default function ContactPage() {
+  const settings = useSettings();
+  const shorten = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
   const contactLinks = [
-    {
-      name: 'Email',
-      url: 'mailto:mohammednijim@cmail.carleton.ca',
-      displayText: 'mohammednijim@cmail.carleton.ca'
-    },
-    {
-      name: 'Twitter',
-      url: 'https://x.com/MohammedNijim8',
-      displayText: 'x.com/MohammedNijim8'
-    },
-    {
-      name: 'LinkedIn',
-      url: 'https://www.linkedin.com/in/mohammed-nijim-543b99bb/',
-      displayText: 'linkedin.com/in/mohammed-nijim-543b99bb'
-    },
-    {
-      name: 'Instagram',
-      url: 'https://www.instagram.com/halabi_star/',
-      displayText: 'instagram.com/halabi_star'
-    }
-  ];
+    { name: 'Email', url: `mailto:${settings.email}`, displayText: settings.email },
+    { name: 'Twitter', url: settings.twitter, displayText: shorten(settings.twitter) },
+    { name: 'LinkedIn', url: settings.linkedin, displayText: shorten(settings.linkedin) },
+    { name: 'Instagram', url: settings.instagram, displayText: shorten(settings.instagram) },
+  ].filter((link) => link.url && link.displayText);
 
   return (
     <main className="min-h-screen bg-white">

@@ -10,22 +10,32 @@ import "../styles/cv.css";
 import "../styles/contact.css";
 import "../styles/visitor-counter.css";
 import VisitorCounter from "@/components/VisitorCounter";
+import { SettingsProvider } from "@/components/SettingsProvider";
+import { getSettings } from "@/lib/settings";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "MOHAMMED NIJIM",
-  description: "Mohammed Nijim'in kişisel web sitesi - Sosyoloji araştırmaları ve akademik çalışmaları",
-};
+// Ayarlar admin panelinden değişebildiği için sayfalar her istekte üretilir
+export const dynamic = "force-dynamic";
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName } = await getSettings();
+  return {
+    title: siteName,
+    description: `${siteName} kişisel web sitesi - Sosyoloji araştırmaları ve akademik çalışmaları`,
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSettings();
+
   return (
     <html lang="tr">
       <head>
@@ -37,7 +47,9 @@ export default function RootLayout({
       <body
         className={`${geistMono.variable} antialiased text-cardo`}
       >
-        {children}
+        <SettingsProvider settings={settings}>
+          {children}
+        </SettingsProvider>
         <VisitorCounter />
       </body>
     </html>

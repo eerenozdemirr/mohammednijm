@@ -15,15 +15,23 @@ export default function AdminLogin() {
     setIsLoading(true);
     setError('');
 
-    // Basit şifre kontrolü (production'da daha güvenli olmalı)
-    if (password === 'alipalastine123') {
-      // Session storage'a admin durumunu kaydet
-      sessionStorage.setItem('adminAuthenticated', 'true');
-      router.push('/admin');
-    } else {
-      setError('Yanlış şifre!');
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+
+      if (response.ok) {
+        sessionStorage.setItem('adminAuthenticated', 'true');
+        router.push('/admin');
+      } else {
+        setError('Yanlış şifre!');
+      }
+    } catch {
+      setError('Bağlantı hatası, tekrar dene.');
     }
-    
+
     setIsLoading(false);
   };
 

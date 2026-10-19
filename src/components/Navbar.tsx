@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useSettings } from '@/components/SettingsProvider';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { siteName } = useSettings();
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -35,7 +37,7 @@ const Navbar = () => {
 
           {/* Ortadaki logo/başlık */}
           <div className="navbar-title">
-            MOHAMMED NIJIM
+            {siteName.toUpperCase()}
           </div>
 
           {/* Sağ tarafta boş alan (denge için) - Desktop */}
